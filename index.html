@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>國中學習網頁</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e3;--sf:#fff;--tx:#2d2a4a;--mu:#6f6b8c;--ln:#e6dff7;--h:#7c5cff;--hs:#ece6ff;--g:#0a7f70;--gs:#dcf7f1;--ok:#1f9d55;--no:#e04a5a;--ac:var(--h);--as:var(--hs);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191c;--sf:#192428;--tx:#e4eef0;--mu:#93a8ae;--ln:#2c3c42;--h:#e08a72;--hs:#3a2620;--g:#6cc0dc;--gs:#17323c;--ok:#6fcf93;--no:#f08a84}}
+:root[data-theme="dark"]{--bg:#10191c;--sf:#192428;--tx:#e4eef0;--mu:#93a8ae;--ln:#2c3c42;--h:#e08a72;--hs:#3a2620;--g:#6cc0dc;--gs:#17323c;--ok:#6fcf93;--no:#f08a84}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.75 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+body.geo{--ac:var(--g);--as:var(--gs)}
+body.chi{--ac:var(--n);--as:var(--ns);--alt:var(--h)}
+:root{--n:#2f6fd0;--ns:#e3edfc}
+:root[data-theme="dark"]{--n:#7fb0f5;--ns:#1b2a40}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--n:#7fb0f5;--ns:#1b2a40}}
+body.idm{--ac:var(--i);--as:var(--is);--alt:var(--g)}
+:root{--i:#b7791f;--is:#fdf0d5}
+:root[data-theme="dark"]{--i:#f0b44c;--is:#3a2d14}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--i:#f0b44c;--is:#3a2d14}}
+body.civ{--ac:var(--c);--as:var(--cs);--alt:var(--h)}
+:root{--c:#d6336c;--cs:#ffe3ec}
+:root[data-theme="dark"]{--c:#f783ac;--cs:#3a1f2a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--c:#f783ac;--cs:#3a1f2a}}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+h1{font:700 28px/1.3 "Noto Sans TC",system-ui,sans-serif;margin:4px 0 2px}
+h2{font:700 22px/1.4 "Noto Sans TC",system-ui,sans-serif;margin:0 0 12px}
+.sub{color:var(--mu);margin:0 0 18px;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.terms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}
+.terms button{padding:8px 0;border:2px solid var(--ln);background:var(--sf);border-radius:12px;font-weight:700;font-size:14px;color:var(--mu)}
+.terms button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+@media(max-width:480px){.terms{grid-template-columns:repeat(3,1fr)}}
+.subj{display:flex;gap:8px;margin-bottom:14px}
+.subj button{white-space:nowrap;min-width:0}
+@media(max-width:480px){.subj{gap:5px}.subj button{font-size:14px;padding:6px 0 8px;border-radius:14px;line-height:1.3}.subj .ic{display:block;font-size:18px}}
+.subj button{flex:1;padding:12px;border:3px solid var(--ln);background:var(--sf);border-radius:20px;font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--ln);transition:transform .15s}
+.subj button.on{border-color:var(--ac);background:var(--as);color:var(--ac);box-shadow:0 4px 0 var(--ac);transform:translateY(-2px)}
+.units{position:relative;margin-bottom:16px}
+.units:empty{display:none}
+.units::after{content:"▼";position:absolute;right:20px;top:50%;transform:translateY(-50%);color:var(--ac);pointer-events:none;font-size:13px}
+.units select{width:100%;padding:13px 46px 13px 18px;font:inherit;font-weight:700;font-size:17px;color:var(--tx);background:var(--sf);border:3px solid var(--ac);border-radius:20px;box-shadow:0 4px 0 var(--ac);appearance:none;-webkit-appearance:none;cursor:pointer}
+.units select:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.panel{background:var(--sf);border:3px solid var(--ln);border-radius:28px;padding:22px 18px;box-shadow:0 6px 0 var(--ln)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button{background:var(--bg);border:0;padding:8px 15px;border-radius:999px;font-weight:700;color:var(--mu)}
+.tabs button.on{background:var(--ac);color:#fff}
+.tl{list-style:none;margin:0 0 18px;padding:0 0 0 18px;border-left:3px solid var(--ac)}
+.tl li{position:relative;margin:0 0 14px;padding-left:6px}
+.tl li::before{content:"";position:absolute;left:-26px;top:9px;width:11px;height:11px;border-radius:50%;background:var(--sf);border:3px solid var(--ac)}
+.tl b{font-family:"Noto Serif TC",serif;color:var(--ac);margin-right:8px}
+ul.pts{padding-left:20px;margin:0}
+ul.pts li{margin-bottom:8px}
+.card{width:100%;min-height:150px;padding:24px;border:2px solid var(--ln);border-radius:26px;background:var(--as);font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--ln);text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;transition:transform .25s}
+.card small{color:var(--mu);font-size:13px}
+.card.back{background:var(--sf);border-color:var(--ac);transform:scale(1.015)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;color:var(--mu);font-size:14px}
+.btn{padding:9px 18px;border-radius:999px;border:2px solid var(--ac);background:var(--sf);color:var(--ac);font-weight:700}
+.btn.fill{background:var(--ac);color:#fff}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px;border:3px solid var(--ln);border-radius:18px;background:var(--sf);font-weight:500}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--sf))}
+.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--sf))}
+.exp{margin-top:10px;padding:10px 12px;border-left:4px solid var(--ac);background:var(--as);border-radius:6px;font-size:15px}
+.done{margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.empty{color:var(--mu);text-align:center;padding:20px 0}
+textarea{width:100%;min-height:200px;padding:12px;font:inherit;line-height:1.7;color:var(--tx);background:var(--bg);border:2px solid var(--ln);border-radius:10px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-color:var(--ac)}
+.hint{margin:8px 0 0;font-size:13px;color:var(--mu)}
+.note{margin-top:20px;font-size:13px;color:var(--mu)}
+:root{--yr:#d9480f;--mk:#ffe58a;--alt:var(--g)}
+:root[data-theme="dark"]{--yr:#ffa36c;--mk:#6b5612}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--yr:#ffa36c;--mk:#6b5612}}
+body.geo{--alt:var(--h)}
+ul.pts li.hd{list-style:none;margin:22px 0 10px -20px}
+ul.pts li.hd:first-child{margin-top:0}
+.sec{display:inline-block;background:var(--ac);color:#fff;font-weight:700;padding:3px 14px;border-radius:999px;margin-right:6px}
+.lb{color:var(--ac)}
+.yr{color:var(--yr);font-weight:700}
+.qt{color:var(--alt);font-weight:700}
+mark.k{background:var(--mk);color:inherit;padding:0 3px;border-radius:4px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu);margin:0 0 14px;padding:8px 12px;background:var(--bg);border-radius:12px}
+.bar{height:8px;background:var(--ln);border-radius:99px;overflow:hidden;margin:0 0 12px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;color:var(--mu);font-size:14px}
+.qnav .btn:disabled{opacity:.35;cursor:default}
+.fig{display:block;width:100%;max-width:440px;margin:4px auto 12px;background:var(--bg);border:2px solid var(--ln);border-radius:14px}
+.fig text{fill:var(--tx);font-family:"Noto Sans TC",system-ui,sans-serif}
+.exp .fig{max-width:300px;margin:8px 0}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mu);margin:-4px 0 12px;flex-wrap:wrap}
+.topbar .btn{padding:4px 12px;font-size:13px}
+.sync{font-size:12px}
+.auth{max-width:380px;margin:10vh auto 0;background:var(--sf);border:3px solid var(--ln);border-radius:24px;padding:26px 22px;box-shadow:0 6px 0 var(--ln)}
+.auth h1{font-size:24px;text-align:center}
+.auth label{display:block;font-size:14px;font-weight:700;margin:14px 0 4px}
+.auth input{width:100%;padding:11px 12px;font:inherit;color:var(--tx);background:var(--bg);border:2px solid var(--ln);border-radius:12px}
+.auth input:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+.auth .btn{width:100%;margin-top:18px;padding:11px}
+.auth .msg{min-height:1.5em;margin:10px 0 0;font-size:14px;text-align:center}
+.auth .msg.err{color:var(--no)}
+.auth .link{background:none;border:0;color:var(--mu);font-size:13px;text-decoration:underline;display:block;margin:12px auto 0}
+.loading{text-align:center;color:var(--mu);margin-top:20vh}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="boot" class="loading">載入中…</div>
+
+<!-- 登入畫面 -->
+<form id="loginView" class="auth" hidden>
+  <h1>📚 國中學習網頁</h1>
+  <p class="sub" style="text-align:center">請用老師或管理者給你的帳號登入</p>
+  <label for="em">電子郵件</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">密碼</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button class="btn fill" type="submit">登入</button>
+  <p class="msg" id="loginMsg" role="status"></p>
+  <button class="link" type="button" id="forgot">忘記密碼？</button>
+</form>
+
+<!-- 設定新密碼（第一次受邀登入、忘記密碼、或自己想改密碼時） -->
+<form id="pwView" class="auth" hidden>
+  <h1>🔑 設定新密碼</h1>
+  <label for="np1">新密碼（至少 8 個字）</label><input id="np1" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="np2">再輸入一次</label><input id="np2" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="btn fill" type="submit">儲存新密碼</button>
+  <p class="msg" id="pwMsg" role="status"></p>
+  <button class="link" type="button" id="pwCancel">取消</button>
+</form>
+
+<!-- 主畫面 -->
+<div class="wrap" id="appView" hidden>
+  <div class="topbar"><span>👤 <span id="who"></span>　<span class="sync" id="sync"></span></span>
+    <span><button class="btn" type="button" id="chpw">改密碼</button> <button class="btn" type="button" id="logout">登出</button></span></div>
+  <h1>📚 國中學習網頁 🌟</h1>
+  <p class="sub" id="prog"></p>
+  <div class="terms" id="terms" role="tablist" aria-label="選擇學期"></div>
+  <div class="subj" id="subj"></div>
+  <div class="units" id="units"></div>
+  <div class="panel" id="panel"></div>
+  <p class="note">進度、錯題和筆記存在你的帳號裡，換手機或電腦登入都看得到。</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+/* ===== 設定：config.js 裡填你的 Supabase 網址和金鑰 ===== */
+const CFG=window.APP_CONFIG||{};
+const AUTH_TYPE=new URLSearchParams(location.hash.slice(1)).get("type"); // invite / recovery 連結
+const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
+const SUBJECTS=[["history","歷史"],["geography","地理"],["civics","公民"],["chinese","國文"],["idiom","成語"]];
+const TERM_NAMES={g7a:"國一上",g7b:"國一下",g8a:"國二上",g8b:"國二下",g9a:"國三上",g9b:"國三下"};
+const TERMS={};
+for(const t in TERM_NAMES){TERMS[t]={name:TERM_NAMES[t],data:{}};for(const [k,n] of SUBJECTS)TERMS[t].data[k]={name:n,units:[]}}
+let USER=null;
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let done={}, wrong={}, mineN={};
+/* 歷史最前面新增了第5、6章：把舊版存的歷史單元編號往後移2，筆記才不會跑錯單元 */
+const shiftHist=o=>{const n={};for(const k in o){const m=k.match(/^history:(\d+)(.*)$/);n[m?"history:"+(+m[1]+2)+m[2]:k]=o[k]}return n};
+/* 改用「章名」記錄進度（之後新增章節，筆記、錯題不會再跑位） */
+const toV3=o=>{const n={};for(const k in o){const m=k.match(/^(history|geography):(\d+)(.*)$/);if(!m){n[k]=o[k];continue}const c=["第5章","第6章"][+m[2]];if(c)n[m[1]+":"+c+m[3]]=o[k]}return n};
+/* 加入學期：舊資料都屬於國一上 */
+const toV4=o=>{const n={};for(const k in o)n[k.includes("/")?k:"g7a/"+k]=o[k];return n};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let S={term:"g7a",sub:"history",u:0,tab:"notes",ci:0,flip:false,qi:0,pick:null,score:0,fin:false};
+let CD=TERMS.g7a.data;
+const uid=(sub,i)=>{const u=CD[sub].units[i];return u.id||(u.tag||"").trim()||String(i)};
+const kp=(sub,i)=>S.term+"/"+sub+":"+uid(sub,i);
+const key=()=>kp(S.sub,S.u);
+function reset(){S.ci=0;S.flip=false;S.qi=0;S.ans=[];S.fin=false;S.order=null;S.oo=null}
+function render(){
+  document.body.classList.toggle("geo",S.sub==="geography");document.body.classList.toggle("civ",S.sub==="civics");document.body.classList.toggle("idm",S.sub==="idiom");document.body.classList.toggle("chi",S.sub==="chinese");
+  const total=Object.values(CD).reduce((n,s)=>n+s.units.length,0), d=Object.keys(CD).reduce((n,s)=>n+CD[s].units.filter((_,i)=>done[kp(s,i)]).length,0);
+  $("prog").textContent=TERMS[S.term].name+"｜⭐ 已完成 "+d+" / "+total+" 個單元";
+  $("terms").innerHTML=Object.keys(TERMS).map(k=>`<button class="${k===S.term?"on":""}" data-term="${k}">${TERMS[k].name}</button>`).join("");
+  $("subj").innerHTML=Object.keys(CD).map(k=>`<button class="${k===S.sub?"on":""}" data-s="${k}"><span class="ic">${{history:"🏯",geography:"🗺️",civics:"⚖️",chinese:"📖",idiom:"📝"}[k]||"📘"}</span> ${CD[k].name}</button>`).join("");
+  const us=CD[S.sub].units;
+  if(!us.length){$("units").innerHTML="";$("panel").innerHTML=`<h2>${CD[S.sub].name}</h2><p class="empty">這一科還沒有單元。</p>`;return}
+  $("units").innerHTML=`<select id="usel" aria-label="選擇單元">`+us.map((u,i)=>`<option value="${i}" ${i===S.u?"selected":""}>${done[kp(S.sub,i)]?"✅ ":"📖 "}${u.tag||"單元"}${u.title}</option>`).join("")+`</select>`;
+  const u=us[S.u], tabs=[["notes","重點"],["mine","我的筆記"],["cards","卡片"],["quiz","小測驗"],["wrong","錯題本"]];
+  let h=`<h2>${u.title}</h2><div class="tabs" role="tablist">`+tabs.map(t=>`<button class="${t[0]===S.tab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("")+`</div>`;
+  h+=S.tab==="notes"?notes(u):S.tab==="mine"?mine():S.tab==="cards"?cards(u):S.tab==="quiz"?quiz(u):wr(u);
+  h+=`<div class="done"><span class="sub" style="margin:0">${done[key()]?"這個單元已完成":"讀完後可以標記完成"}</span><button class="btn ${done[key()]?"":"fill"}" data-done="1">${done[key()]?"取消完成":"標記完成"}</button></div>`;
+  $("panel").innerHTML=h;
+}
+function notes(u){
+  let h="";
+  if(u.timeline&&u.timeline.length)h+=`<ul class="tl">`+u.timeline.map(x=>`<li><b>${x.y}</b>${x.t}</li>`).join("")+`</ul>`;
+  h+=`<div class="legend"><span><span class="sec" style="padding:0 8px">小節</span></span><span><b class="lb">項目：</b></span><span><mark class="k">關鍵詞</mark></span><span><span class="qt">「專有名詞」</span></span><span><span class="yr">年代</span></span></div>`;
+  return h+`<ul class="pts">`+u.notes.map(n=>`<li class="${n.startsWith("【")?"hd":""}">${fmt(n)}</li>`).join("")+`</ul>`;
+}
+function fmt(n){
+  let s=n.replace(/(1[0-9]{3}(?:年代|年)?(?:（[^）]*年[^）]*）)?)/g,'<span class="yr">$1</span>')
+    .replace(/「([^」]+)」/g,'<span class="qt">「$1」</span>')
+    .replace(/==([^=]+)==/g,'<mark class="k">$1</mark>');
+  const m=s.match(/^【([^】]+)】/);
+  if(m)return `<span class="sec">${m[1]}</span><br>`+s.slice(m[0].length);
+  return s.replace(/^([^：，。<【]{1,14})：/,'<b class="lb">$1：</b>');
+}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function cards(u){
+  if(!u.cards||!u.cards.length)return `<p class="empty">這個單元還沒有卡片。</p>`;
+  const c=u.cards[S.ci];
+  return `<button class="card ${S.flip?"back":""}" data-flip="1"><small>${S.flip?"答案":"題目（點一下翻面）"}</small>${S.flip?c.a:c.q}</button>
+  <div class="row"><button class="btn" data-ci="-1">上一張</button><span>${S.ci+1} / ${u.cards.length}</span><button class="btn" data-ci="1">下一張</button></div>`;
+}
+function quiz(u){
+  const qs=u.quiz||[]; if(!qs.length)return `<p class="empty">這個單元還沒有題目。</p>`;
+  if(!S.order){
+    const nw=qs.filter((_,i)=>wrong[key()+":"+i]).length,npic=qs.filter(q=>q.img).length, opts=[10,20].filter(n=>n<qs.length);
+    return `<p class="empty" style="padding-bottom:8px">這個單元共 ${qs.length} 題，要做幾題？<br><small>題目和選項的順序每次都會打亂</small></p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">`+opts.map(n=>`<button class="btn" data-n="${n}">隨機 ${n} 題</button>`).join("")+`<button class="btn fill" data-n="all">全部 ${qs.length} 題</button>`+(npic?`<button class="btn" data-n="pic">🖼️ 只做看圖題（${npic}）</button>`:"")+(nw?`<button class="btn" data-n="wrong">只練錯題（${nw}）</button>`:"")+`</div>`;
+  }
+  const tot=S.order.length;
+  const done_=S.ans.filter(x=>x!=null).length, score=S.order.filter((oi,k)=>S.ans[k]===qs[oi].a).length;
+  if(S.fin)return `<p class="empty" style="font-size:20px">🏆 答對 ${score} / ${tot} 題</p>${done_<tot?`<p class="hint" style="text-align:center">還有 ${tot-done_} 題沒作答</p>`:""}<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-review="1">回去檢查題目</button><button class="btn fill" data-again="1">再做一次</button></div>`;
+  const q=qs[S.order[S.qi]], pk=S.ans[S.qi]??null;
+  let h=`<div class="bar"><i style="width:${done_/tot*100}%"></i></div><p><b>第 ${S.qi+1} / ${tot} 題</b>　${q.q}</p>${q.img||""}`+S.oo[S.qi].map(i=>{
+    let c=""; if(pk!==null){if(i===q.a)c="ok";else if(i===pk)c="no"}
+    return `<button class="opt ${c}" data-p="${i}" ${pk!==null?"disabled":""}>${q.o[i]}</button>`}).join("");
+  if(pk!==null)h+=`<div class="exp">${pk===q.a?"🎉 答對了！":"💪 再想想。"}${q.e||""}</div>`;
+  h+=`<div class="qnav"><button class="btn" data-prev="1" ${S.qi===0?"disabled":""}>‹ 上一題</button><span>已答 ${done_} / ${tot}</span><button class="btn ${pk!==null?"fill":""}" data-next="1">${S.qi+1<tot?"下一題 ›":"看結果"}</button></div>`;
+  return h;
+}
+function mine(){
+  return `<textarea id="mine" placeholder="寫下老師補充的重點、自己的口訣、容易搞混的地方…" aria-label="我的筆記">${esc(mineN[key()]||"")}</textarea><p class="hint">輸入後會自動存到你的帳號。</p><details style="margin-top:18px"><summary>備份與還原</summary><p class="hint">換裝置前，先按「產生備份碼」並複製保存；到新裝置貼上後按「還原」。還原時，同一單元的筆記會被備份內容覆蓋。</p><button class="btn" data-bk="1">產生備份碼</button><textarea id="bk" style="min-height:90px;margin-top:10px" aria-label="備份碼"></textarea><button class="btn fill" data-imp="1" style="margin-top:8px">還原</button><p class="hint" id="bkmsg"></p></details>`;
+}
+function wr(u){
+  const items=(u.quiz||[]).map((q,i)=>[i,q]).filter(x=>wrong[key()+":"+x[0]]);
+  if(!items.length)return `<p class="empty">🌈 目前沒有錯題，太棒了！</p>`;
+  return items.map(([i,q])=>`<div class="exp" style="margin:0 0 10px"><b>${q.q}</b><br>${q.img||""}答案：${q.o[q.a]}<br>${q.e||""}<br><button class="btn" style="margin-top:8px" data-rm="${i}">已學會，移除</button></div>`).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  const u=CD[S.sub].units[S.u], D=b.dataset;
+  if(D.term){S.term=D.term;CD=TERMS[S.term].data;if(!CD[S.sub])S.sub=Object.keys(CD)[0];S.u=0;S.tab="notes";reset();store.set("term",S.term)}
+  else if(D.s){S.sub=D.s;S.u=0;S.tab="notes";reset()}
+  else if(D.u){S.u=+D.u;S.tab="notes";reset()}
+  else if(D.t){S.tab=D.t;reset()}
+  else if(D.flip)S.flip=!S.flip;
+  else if(D.ci){const n=u.cards.length;S.ci=(S.ci+ +D.ci+n)%n;S.flip=false}
+  else if(D.n){const qs=u.quiz,all=qs.map((_,i)=>i);let o=D.n==="wrong"?all.filter(i=>wrong[key()+":"+i]):D.n==="pic"?all.filter(i=>qs[i].img):all;o=shuf(o);if(D.n!=="all"&&D.n!=="wrong"&&D.n!=="pic")o=o.slice(0,+D.n);S.order=o;S.oo=o.map(i=>shuf(qs[i].o.map((_,j)=>j)));S.qi=0;S.ans=[];S.fin=false}
+  else if(D.p){if(S.ans[S.qi]!=null)return;const oi=S.order[S.qi],q=u.quiz[oi];S.ans[S.qi]=+D.p;if(+D.p!==q.a){wrong[key()+":"+oi]=1;save()}}
+  else if(D.next){if(S.qi+1<S.order.length)S.qi++;else S.fin=true}
+  else if(D.prev){if(S.qi>0)S.qi--}
+  else if(D.review){S.fin=false;const qz=CD[S.sub].units[S.u].quiz;S.qi=S.order.findIndex((oi,k)=>S.ans[k]==null||S.ans[k]!==qz[oi].a);if(S.qi<0)S.qi=0}
+  else if(D.again)reset();
+  else if(D.rm){delete wrong[key()+":"+D.rm];save()}
+  else if(D.bk){const t=JSON.stringify({v:4,done,wrong,mine:mineN}),a=$("bk");a.value=t;a.select();$("bkmsg").textContent="已產生，請複製全部內容保存。";try{navigator.clipboard.writeText(t).then(()=>{$("bkmsg").textContent="已複製到剪貼簿。"},()=>{})}catch(x){}return}
+  else if(D.imp){try{const o=JSON.parse($("bk").value);if(!o||typeof o!=="object")throw 0;if(!o.v){o.done=shiftHist(o.done||{});o.wrong=shiftHist(o.wrong||{});o.mine=shiftHist(o.mine||{})}if(!o.v||o.v<3){o.done=toV3(o.done||{});o.wrong=toV3(o.wrong||{});o.mine=toV3(o.mine||{})}if(!o.v||o.v<4){o.done=toV4(o.done||{});o.wrong=toV4(o.wrong||{});o.mine=toV4(o.mine||{})}Object.assign(done,o.done||{});Object.assign(wrong,o.wrong||{});Object.assign(mineN,o.mine||{});save();render();document.querySelector("details").open=true;$("bkmsg").textContent="已還原。"}catch(x){$("bkmsg").textContent="備份碼無法讀取，請確認已完整貼上。"}return}
+  else if(D.done){done[key()]=!done[key()];save()}
+  else return;
+  render();
+});
+document.addEventListener("change",e=>{if(e.target.id!=="usel")return;S.u=+e.target.value;S.tab="notes";reset();render()});
+document.addEventListener("input",e=>{
+  if(e.target.id!=="mine")return;
+  mineN[key()]=e.target.value;save();
+});
+
+/* ===== 雲端：讀題目、存進度 ===== */
+function show(id){for(const v of ["boot","loginView","pwView","appView"])document.getElementById(v).hidden=(v!==id)}
+function setSync(t){const el=document.getElementById("sync");if(el)el.textContent=t}
+let saveT=null,saving=null;
+function save(){
+  setSync("⏳ 儲存中…");clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    const payload={user_id:USER.id,data:{v:4,done,wrong,mine:mineN},updated_at:new Date().toISOString()};
+    const {error}=await sb.from("user_state").upsert(payload);
+    setSync(error?"⚠️ 沒存到，請檢查網路":"☁️ 已同步");
+  },700);
+}
+window.addEventListener("beforeunload",e=>{if(document.getElementById("sync").textContent.startsWith("⏳")){e.preventDefault();e.returnValue=""}});
+async function loadUnits(){
+  const all=[];let from=0;
+  while(true){
+    const {data,error}=await sb.from("units").select("term,subject,subject_name,sort,data").order("term").order("subject").order("sort").range(from,from+499);
+    if(error)throw error;all.push(...data);if(data.length<500)break;from+=500;
+  }
+  for(const t in TERMS)for(const k in TERMS[t].data)TERMS[t].data[k].units=[];
+  for(const r of all){
+    const T=TERMS[r.term]; if(!T)continue;
+    if(!T.data[r.subject])T.data[r.subject]={name:r.subject_name,units:[]};
+    T.data[r.subject].units.push(r.data);
+  }
+}
+async function loadState(){
+  const {data,error}=await sb.from("user_state").select("data").eq("user_id",USER.id).maybeSingle();
+  if(error)throw error;
+  let o=data&&data.data;
+  if(!o||!Object.keys(o).length){ // 第一次登入：如果這台裝置有舊版網頁的進度，自動搬上來
+    const old={done:store.get("done",{}),wrong:store.get("wrong",{}),mine:store.get("mine",{})};
+    if(Object.keys(old.done).length+Object.keys(old.wrong).length+Object.keys(old.mine).length){
+      if(!store.get("v4",false)){for(const k of ["done","wrong","mine"])old[k]=toV4(old[k])}
+      o={v:4,...old};done=o.done;wrong=o.wrong;mineN=o.mine;save();return;
+    }
+    o={};
+  }
+  done=o.done||{};wrong=o.wrong||{};mineN=o.mine||{};
+}
+async function enterApp(){
+  show("boot");document.getElementById("boot").textContent="載入題目中…";
+  try{await loadUnits();await loadState()}
+  catch(e){document.getElementById("boot").textContent="載入失敗："+(e.message||e)+"。請重新整理。";return}
+  document.getElementById("who").textContent=USER.email;setSync("☁️ 已同步");
+  const t=store.get("term","g7a");if(TERMS[t]){S.term=t;CD=TERMS[t].data}
+  if(!CD[S.sub])S.sub=Object.keys(CD)[0];
+  show("appView");render();
+}
+let pwReturn="loginView";
+function askNewPassword(ret){pwReturn=ret;document.getElementById("pwMsg").textContent="";document.getElementById("pwMsg").className="msg";document.getElementById("np1").value=document.getElementById("np2").value="";show("pwView")}
+document.getElementById("loginView").addEventListener("submit",async e=>{
+  e.preventDefault();const m=document.getElementById("loginMsg");m.className="msg";m.textContent="登入中…";
+  const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById("em").value.trim(),password:document.getElementById("pw").value});
+  if(error){m.className="msg err";m.textContent=/invalid/i.test(error.message)?"帳號或密碼錯誤":"登入失敗："+error.message;return}
+  m.textContent="";USER=data.user;enterApp();
+});
+document.getElementById("forgot").addEventListener("click",async()=>{
+  const m=document.getElementById("loginMsg"),em=document.getElementById("em").value.trim();
+  if(!em){m.className="msg err";m.textContent="請先在上面填電子郵件，再按「忘記密碼」";return}
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+  m.className=error?"msg err":"msg";m.textContent=error?"寄送失敗："+error.message:"如果這個信箱有帳號，重設密碼的信已寄出，請到信箱收信。";
+});
+document.getElementById("pwView").addEventListener("submit",async e=>{
+  e.preventDefault();const m=document.getElementById("pwMsg"),a=document.getElementById("np1").value,b=document.getElementById("np2").value;
+  if(a!==b){m.className="msg err";m.textContent="兩次輸入的密碼不一樣";return}
+  const {error}=await sb.auth.updateUser({password:a});
+  if(error){m.className="msg err";m.textContent="更新失敗："+error.message;return}
+  m.className="msg";m.textContent="✅ 密碼已更新";history.replaceState(null,"",location.pathname);
+  const {data}=await sb.auth.getUser();USER=data.user;setTimeout(()=>{if(USER)enterApp();else show("loginView")},700);
+});
+document.getElementById("pwCancel").addEventListener("click",()=>{if(USER)show("appView");else show("loginView")});
+document.getElementById("chpw").addEventListener("click",()=>askNewPassword("appView"));
+document.getElementById("logout").addEventListener("click",async()=>{await sb.auth.signOut();USER=null;done={};wrong={};mineN={};document.getElementById("pw").value="";show("loginView")});
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){USER=session&&session.user;askNewPassword("appView")}});
+(async()=>{
+  if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY||/你的/.test(CFG.SUPABASE_URL)){document.getElementById("boot").textContent="尚未設定：請在 config.js 填入 Supabase 網址和金鑰。";return}
+  const {data}=await sb.auth.getSession();
+  USER=data.session&&data.session.user;
+  if(USER&&(AUTH_TYPE==="invite"||AUTH_TYPE==="recovery")){askNewPassword("appView");return}
+  if(USER)enterApp();else show("loginView");
+})();
+</script>
+</body>
+</html>
