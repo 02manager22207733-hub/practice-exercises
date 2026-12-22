@@ -106,6 +106,37 @@ mark.k{background:var(--mk);color:inherit;padding:0 3px;border-radius:4px;font-w
 .auth .msg.err{color:var(--no)}
 .auth .link{background:none;border:0;color:var(--mu);font-size:13px;text-decoration:underline;display:block;margin:12px auto 0}
 .loading{text-align:center;color:var(--mu);margin-top:20vh}
+
+#game{min-height:420px}
+.g-hero{text-align:center;padding:10px 4px}
+.g-hero h3{font-size:26px;margin:4px 0 6px}
+.g-modes{display:grid;gap:10px;margin:16px 0}
+.g-mode{padding:14px 16px;border:3px solid var(--ln);border-radius:20px;background:var(--sf);text-align:left;font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--ln)}
+.g-mode small{display:block;font-weight:500;color:var(--mu);font-size:13px;margin-top:2px}
+.g-mode:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ln)}
+.g-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;gap:8px}
+.g-time{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin:8px 0 14px}
+.g-time i{display:block;height:100%;background:var(--ac);transition:width .25s linear}
+.g-time.low i{background:var(--no)}
+.g-q{text-align:center;margin:8px 0 16px;min-height:120px;display:flex;flex-direction:column;justify-content:center}
+.g-q .big{font-size:54px;font-weight:800;line-height:1.1;color:var(--ac)}
+.g-q .mn{font-size:28px;font-weight:800;letter-spacing:4px}
+.g-q .mn b{color:#fff;background:var(--ac);border-radius:10px;padding:0 6px}
+.g-q small{color:var(--mu);font-size:15px;margin-top:6px}
+.g-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-opt{padding:16px 6px;font-size:22px;font-weight:800;border:3px solid var(--ln);border-radius:18px;background:var(--sf);box-shadow:0 4px 0 var(--ln)}
+.g-opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ln)}
+.g-opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--sf))}
+.g-opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 20%,var(--sf));animation:shake .3s}
+.g-pop{text-align:center;font-weight:800;min-height:28px;margin-top:10px;font-size:18px}
+.g-combo{color:#e4572e}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.g-pop span{display:inline-block;animation:pop .35s}
+.g-end{text-align:center}
+.g-end .sc{font-size:56px;font-weight:800;color:var(--ac);line-height:1}
+.g-miss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.g-miss span{background:var(--bg);border-radius:12px;padding:6px 10px;font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -153,14 +184,14 @@ mark.k{background:var(--mk);color:inherit;padding:0 3px;border-radius:4px;font-w
 const CFG=window.APP_CONFIG||{};
 const AUTH_TYPE=new URLSearchParams(location.hash.slice(1)).get("type"); // invite / recovery 連結
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
-const SUBJECTS=[["history","歷史"],["geography","地理"],["civics","公民"],["chinese","國文"],["idiom","成語"]];
+const SUBJECTS=[["history","歷史"],["geography","地理"],["civics","公民"],["chinese","國文"],["science","自然"],["element","元素"],["idiom","成語"]];
 const TERM_NAMES={g7a:"國一上",g7b:"國一下",g8a:"國二上",g8b:"國二下",g9a:"國三上",g9b:"國三下"};
 const TERMS={};
 for(const t in TERM_NAMES){TERMS[t]={name:TERM_NAMES[t],data:{}};for(const [k,n] of SUBJECTS)TERMS[t].data[k]={name:n,units:[]}}
 let USER=null;
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let done={}, wrong={}, mineN={};
+let done={}, wrong={}, mineN={}, gameB={};
 /* 歷史最前面新增了第5、6章：把舊版存的歷史單元編號往後移2，筆記才不會跑錯單元 */
 const shiftHist=o=>{const n={};for(const k in o){const m=k.match(/^history:(\d+)(.*)$/);n[m?"history:"+(+m[1]+2)+m[2]:k]=o[k]}return n};
 /* 改用「章名」記錄進度（之後新增章節，筆記、錯題不會再跑位） */
@@ -179,15 +210,16 @@ function render(){
   const total=Object.values(CD).reduce((n,s)=>n+s.units.length,0), d=Object.keys(CD).reduce((n,s)=>n+CD[s].units.filter((_,i)=>done[kp(s,i)]).length,0);
   $("prog").textContent=TERMS[S.term].name+"｜⭐ 已完成 "+d+" / "+total+" 個單元";
   $("terms").innerHTML=Object.keys(TERMS).map(k=>`<button class="${k===S.term?"on":""}" data-term="${k}">${TERMS[k].name}</button>`).join("");
-  $("subj").innerHTML=Object.keys(CD).map(k=>`<button class="${k===S.sub?"on":""}" data-s="${k}"><span class="ic">${{history:"🏯",geography:"🗺️",civics:"⚖️",chinese:"📖",idiom:"📝"}[k]||"📘"}</span> ${CD[k].name}</button>`).join("");
+  $("subj").innerHTML=Object.keys(CD).map(k=>`<button class="${k===S.sub?"on":""}" data-s="${k}"><span class="ic">${{history:"🏯",geography:"🗺️",civics:"⚖️",chinese:"📖",science:"🔬",element:"⚗️",idiom:"📝"}[k]||"📘"}</span> ${CD[k].name}</button>`).join("");
   const us=CD[S.sub].units;
   if(!us.length){$("units").innerHTML="";$("panel").innerHTML=`<h2>${CD[S.sub].name}</h2><p class="empty">這一科還沒有單元。</p>`;return}
   $("units").innerHTML=`<select id="usel" aria-label="選擇單元">`+us.map((u,i)=>`<option value="${i}" ${i===S.u?"selected":""}>${done[kp(S.sub,i)]?"✅ ":"📖 "}${u.tag||"單元"}${u.title}</option>`).join("")+`</select>`;
-  const u=us[S.u], tabs=[["notes","重點"],["mine","我的筆記"],["cards","卡片"],["quiz","小測驗"],["wrong","錯題本"]];
+  const u=us[S.u], tabs=[["notes","重點"],["mine","我的筆記"],["cards","卡片"],["quiz","小測驗"],["wrong","錯題本"]];if(S.sub==="element")tabs.push(["game","🎮 小遊戲"]);if(S.tab!=="game")gStop();
   let h=`<h2>${u.title}</h2><div class="tabs" role="tablist">`+tabs.map(t=>`<button class="${t[0]===S.tab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("")+`</div>`;
-  h+=S.tab==="notes"?notes(u):S.tab==="mine"?mine():S.tab==="cards"?cards(u):S.tab==="quiz"?quiz(u):wr(u);
+  h+=S.tab==="notes"?notes(u):S.tab==="mine"?mine():S.tab==="cards"?cards(u):S.tab==="quiz"?quiz(u):S.tab==="game"?`<div id="game"></div>`:wr(u);
   h+=`<div class="done"><span class="sub" style="margin:0">${done[key()]?"這個單元已完成":"讀完後可以標記完成"}</span><button class="btn ${done[key()]?"":"fill"}" data-done="1">${done[key()]?"取消完成":"標記完成"}</button></div>`;
   $("panel").innerHTML=h;
+  if(S.tab==="game")gDraw();
 }
 function notes(u){
   let h="";
@@ -238,6 +270,7 @@ function wr(u){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b)return;
   const u=CD[S.sub].units[S.u], D=b.dataset;
+  if(D.g!==undefined){gClick(D.g);return}
   if(D.term){S.term=D.term;CD=TERMS[S.term].data;if(!CD[S.sub])S.sub=Object.keys(CD)[0];S.u=0;S.tab="notes";reset();store.set("term",S.term)}
   else if(D.s){S.sub=D.s;S.u=0;S.tab="notes";reset()}
   else if(D.u){S.u=+D.u;S.tab="notes";reset()}
@@ -263,6 +296,72 @@ document.addEventListener("input",e=>{
   mineN[key()]=e.target.value;save();
 });
 
+
+/* ===== 元素大挑戰（小遊戲）===== */
+const ELD={"el":[[1,"H","氫",1,"1A"],[2,"He","氦",1,"8A"],[3,"Li","鋰",2,"1A"],[4,"Be","鈹",2,"2A"],[5,"B","硼",2,"3A"],[6,"C","碳",2,"4A"],[7,"N","氮",2,"5A"],[8,"O","氧",2,"6A"],[9,"F","氟",2,"7A"],[10,"Ne","氖",2,"8A"],[11,"Na","鈉",3,"1A"],[12,"Mg","鎂",3,"2A"],[13,"Al","鋁",3,"3A"],[14,"Si","矽",3,"4A"],[15,"P","磷",3,"5A"],[16,"S","硫",3,"6A"],[17,"Cl","氯",3,"7A"],[18,"Ar","氬",3,"8A"],[19,"K","鉀",4,"1A"],[20,"Ca","鈣",4,"2A"],[37,"Rb","銣",5,"1A"],[55,"Cs","銫",6,"1A"],[87,"Fr","鍅",7,"1A"],[38,"Sr","鍶",5,"2A"],[56,"Ba","鋇",6,"2A"],[88,"Ra","鐳",7,"2A"],[31,"Ga","鎵",4,"3A"],[49,"In","銦",5,"3A"],[81,"Tl","鉈",6,"3A"],[32,"Ge","鍺",4,"4A"],[50,"Sn","錫",5,"4A"],[82,"Pb","鉛",6,"4A"],[33,"As","砷",4,"5A"],[51,"Sb","銻",5,"5A"],[83,"Bi","鉍",6,"5A"],[34,"Se","硒",4,"6A"],[52,"Te","碲",5,"6A"],[84,"Po","釙",6,"6A"],[35,"Br","溴",4,"7A"],[53,"I","碘",5,"7A"],[85,"At","砈",6,"7A"],[36,"Kr","氪",4,"8A"],[54,"Xe","氙",5,"8A"],[86,"Rn","氡",6,"8A"]],"rows":[["1～5","青海李皮鵬","氫氦鋰鈹硼"],["6～10","坦蕩養福奶","碳氮氧氟氖"],["11～15","那美女歸林","鈉鎂鋁矽磷"],["16～20","留綠牙加鈣","硫氯氬鉀鈣"]],"cols":[["1A","請里娜加入私訪","氫鋰鈉鉀銣銫鍅","鹼金屬（氫除外）"],["2A","媲美蓋司貝雷","鈹鎂鈣鍶鋇鐳","鹼土金屬"],["3A","捧女嫁因他","硼鋁鎵銦鉈",""],["4A","嘆息者西遷","碳矽鍺錫鉛",""],["5A","但你生屁屁","氮磷砷銻鉍",""],["6A","養牛洗屁股","氧硫硒碲釙",""],["7A","讓你爽就好","氟氯溴碘砈","鹵素"],["8A","害乃亞克先動","氦氖氬氪氙氡","惰性氣體（鈍氣）"]]};
+const EL=ELD.el.map(a=>({z:a[0],s:a[1],n:a[2],p:a[3],g:a[4]}));
+const ELN=Object.fromEntries(EL.map(e=>[e.n,e]));
+const GM={"20":{t:"前20號闖關",d:"符號、原子序、橫向口訣、週期表位置",pool:EL.filter(e=>e.z<=20)},
+ "main":{t:"主族家族賽",d:"直向口訣、哪一族、元素符號",pool:EL},
+ "mix":{t:"綜合大亂鬥",d:"全部題型混在一起，挑戰最高分！",pool:EL}};
+let G={st:"menu"},gTimer=null;
+const pick=a=>a[Math.random()*a.length|0];
+function gStop(){if(gTimer){clearInterval(gTimer);gTimer=null}}
+function gOpts(ok,pool){const o=new Set([ok]);let k=0;while(o.size<4&&k++<200)o.add(pick(pool));return shuf([...o])}
+function gQ(){
+  const m=G.mode, pool=GM[m].pool, e=pick(pool), names=pool.map(x=>x.n), syms=pool.map(x=>x.s);
+  let types=m==="20"?["sym","name","z","row","pos"]:m==="main"?["col","grp","sym","name","col"]:["sym","name","z","row","pos","col","grp"];
+  if(e.z>20)types=types.filter(t=>t!=="z"&&t!=="row"&&t!=="pos"); if(!types.length)types=["sym","name"];
+  const t=pick(types); let q={},hint="";
+  const rowOf=x=>ELD.rows[Math.floor((x.z-1)/5)], colOf=x=>ELD.cols.find(c=>c[0]===x.g);
+  if(t==="sym")q={h:`<div class="big">${e.s}</div><small>這個符號是哪個元素？</small>`,ok:e.n,o:gOpts(e.n,names)};
+  else if(t==="name")q={h:`<div class="big">${e.n}</div><small>元素符號是？</small>`,ok:e.s,o:gOpts(e.s,syms)};
+  else if(t==="z")q={h:`<div class="big">${e.z} 號</div><small>是哪個元素？</small>`,ok:e.n,o:gOpts(e.n,EL.filter(x=>x.z<=20).map(x=>x.n))};
+  else if(t==="pos")q={h:`<div class="mn">第 ${e.p} 週期・${e.g} 族</div><small>這一格是誰？</small>`,ok:e.n,o:gOpts(e.n,EL.filter(x=>x.z<=20).map(x=>x.n))};
+  else if(t==="row"){const r=rowOf(e),i=(e.z-1)%5;q={h:`<div class="mn">${[...r[1]].map((c,j)=>j===i?`<b>${c}</b>`:c).join("")}</div><small>橫向口訣（${r[0]}號）：亮起的字是？</small>`,ok:e.n,o:gOpts(e.n,EL.filter(x=>x.z<=20).map(x=>x.n))}}
+  else if(t==="col"){const c=colOf(e),i=[...c[2]].indexOf(e.n);q={h:`<div class="mn">${[...c[1]].map((ch,j)=>j===i?`<b>${ch}</b>`:ch).join("")}</div><small>${c[0]} 直向口訣：亮起的字是？</small>`,ok:e.n,o:gOpts(e.n,names)}}
+  else q={h:`<div class="big">${e.n}</div><small>在哪一族？</small>`,ok:e.g,o:gOpts(e.g,["1A","2A","3A","4A","5A","6A","7A","8A"])};
+  const r=e.z<=20?rowOf(e):null,c=colOf(e);
+  q.tip=`${e.n} ${e.s}`+(e.z<=20?`｜${e.z}號・口訣「${r[1]}」`:"")+`｜${e.g}「${c[1]}」`; q.e=e;
+  return q;
+}
+function gStart(m){
+  gStop();G={st:"play",mode:m,t:60,score:0,combo:0,maxc:0,right:0,total:0,miss:{},lock:false,pop:""};G.q=gQ();
+  gTimer=setInterval(()=>{if(G.st!=="play")return gStop();G.t-=1;if(G.t<=0){G.t=0;gEnd()}else gBar()},1000);gDraw();
+}
+function gBar(){const b=document.querySelector(".g-time"),t=document.getElementById("gt");if(!b)return;b.classList.toggle("low",G.t<=10);b.firstChild.style.width=(Math.min(G.t,60)/60*100)+"%";if(t)t.textContent=G.t}
+function gEnd(){
+  gStop();G.st="end";const b=gameB[G.mode]||0;G.rec=G.score>b;if(G.rec){gameB[G.mode]=G.score;save()}gDraw();
+}
+function gRank(s){return s>=400?"🏆 元素大師":s>=250?"🥇 週期表達人":s>=120?"🥈 化學小學徒":"🥉 元素新手"}
+function gDraw(){
+  const el=document.getElementById("game");if(!el)return;
+  if(G.st==="menu"){
+    el.innerHTML=`<div class="g-hero"><div style="font-size:44px">⚗️</div><h3>元素大挑戰</h3><p class="sub" style="margin:0">60 秒內答越多越好！<br>連續答對有 🔥 連擊加分，連對 5 題再加 3 秒；答錯扣 2 秒。</p></div><div class="g-modes">`+
+    Object.entries(GM).map(([k,v])=>`<button class="g-mode" data-g="start:${k}">${k==="20"?"🟢":k==="main"?"🔵":"🔴"} ${v.t}<small>${v.d}｜最高分：${gameB[k]||0}</small></button>`).join("")+`</div>`;return}
+  if(G.st==="play"){
+    const q=G.q;
+    el.innerHTML=`<div class="g-top"><span>⏱ <span id="gt">${G.t}</span> 秒</span><span>⭐ ${G.score} 分</span><span class="g-combo">${G.combo>=2?"🔥 "+G.combo+" 連擊":""}</span></div><div class="g-time"><i style="width:${Math.min(G.t,60)/60*100}%"></i></div>
+    <div class="g-q">${q.h}</div><div class="g-opts">`+q.o.map((o,i)=>`<button class="g-opt ${G.lock?(o===q.ok?"ok":(i===G.pk?"no":"")):""}" data-g="a:${i}" ${G.lock?"disabled":""}>${o}</button>`).join("")+`</div><div class="g-pop">${G.pop}</div>`;gBar();return}
+  const acc=G.total?Math.round(G.right/G.total*100):0, miss=Object.values(G.miss);
+  el.innerHTML=`<div class="g-end"><div style="font-size:40px">${G.rec?"🎉":"⏰"}</div><p style="margin:4px 0">${G.rec?"新紀錄！":"時間到！"}</p><div class="sc">${G.score}</div><p style="font-size:20px;font-weight:800;margin:8px 0">${gRank(G.score)}</p>
+  <p class="sub">答對 ${G.right} / ${G.total} 題（${acc}%）｜最高連擊 ${G.maxc}｜${GM[G.mode].t}最高分 ${gameB[G.mode]||G.score}</p>`+
+  (miss.length?`<p style="font-weight:700;margin:14px 0 0">📌 這些再複習一下：</p><div class="g-miss">${miss.map(m=>`<span>${m}</span>`).join("")}</div>`:`<p>💯 全部答對，太強了！</p>`)+
+  `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button class="btn fill" data-g="start:${G.mode}">再玩一次</button><button class="btn" data-g="menu">換模式</button></div></div>`;
+}
+function gClick(v){
+  if(v==="menu"){gStop();G={st:"menu"};return gDraw()}
+  if(v.startsWith("start:"))return gStart(v.slice(6));
+  if(v.startsWith("a:")&&G.st==="play"&&!G.lock){
+    const i=+v.slice(2),q=G.q,ok=q.o[i]===q.ok;G.lock=true;G.pk=i;G.total++;
+    if(ok){G.combo++;G.right++;G.maxc=Math.max(G.maxc,G.combo);const add=10+Math.min(G.combo-1,10)*2;G.score+=add;
+      let msg=`+${add}`;if(G.combo%5===0){G.t+=3;msg+="　⏱ +3 秒"}G.pop=`<span class="${G.combo>=3?"g-combo":""}">${G.combo>=3?"🔥 ":"✅ "}${msg}</span>`}
+    else{G.combo=0;G.t=Math.max(0,G.t-2);G.miss[q.e.n]=q.tip;G.pop=`<span style="color:var(--no)">❌ 正確答案：${q.ok}　⏱ -2 秒</span>`}
+    gDraw();
+    setTimeout(()=>{if(G.st!=="play")return;if(G.t<=0)return gEnd();G.lock=false;G.pk=null;G.pop="";G.q=gQ();gDraw()},ok?450:1100);
+  }
+}
+
 /* ===== 雲端：讀題目、存進度 ===== */
 function show(id){for(const v of ["boot","loginView","pwView","appView"])document.getElementById(v).hidden=(v!==id)}
 function setSync(t){const el=document.getElementById("sync");if(el)el.textContent=t}
@@ -270,7 +369,7 @@ let saveT=null,saving=null;
 function save(){
   setSync("⏳ 儲存中…");clearTimeout(saveT);
   saveT=setTimeout(async()=>{
-    const payload={user_id:USER.id,data:{v:4,done,wrong,mine:mineN},updated_at:new Date().toISOString()};
+    const payload={user_id:USER.id,data:{v:4,done,wrong,mine:mineN,game:gameB},updated_at:new Date().toISOString()};
     const {error}=await sb.from("user_state").upsert(payload);
     setSync(error?"⚠️ 沒存到，請檢查網路":"☁️ 已同步");
   },700);
@@ -301,7 +400,7 @@ async function loadState(){
     }
     o={};
   }
-  done=o.done||{};wrong=o.wrong||{};mineN=o.mine||{};
+  done=o.done||{};wrong=o.wrong||{};mineN=o.mine||{};gameB=o.game||{};
 }
 async function enterApp(){
   show("boot");document.getElementById("boot").textContent="載入題目中…";
