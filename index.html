@@ -137,6 +137,18 @@ mark.k{background:var(--mk);color:inherit;padding:0 3px;border-radius:4px;font-w
 .g-end .sc{font-size:56px;font-weight:800;color:var(--ac);line-height:1}
 .g-miss{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
 .g-miss span{background:var(--bg);border-radius:12px;padding:6px 10px;font-size:14px}
+
+@media(max-width:480px){.subj{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.subj button{font-size:15px}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15;font-size:.92em}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:1.5px solid currentColor}
+.padbtn{display:block;margin:12px auto 0}
+.pad{margin:12px 0 4px;border:3px solid var(--ac);border-radius:18px;overflow:hidden;background:var(--sf)}
+.pad .tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:var(--as)}
+.pad .tb button{border:2px solid var(--ln);background:var(--sf);border-radius:999px;padding:5px 11px;font-weight:700;font-size:14px}
+.pad .tb button.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.pad .tb .dot{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:-2px}
+.pad canvas{display:block;width:100%;height:340px;touch-action:none;cursor:crosshair;
+background-color:#fffef8;background-image:linear-gradient(#e6ecf5 1px,transparent 1px),linear-gradient(90deg,#e6ecf5 1px,transparent 1px);background-size:24px 24px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -184,7 +196,7 @@ mark.k{background:var(--mk);color:inherit;padding:0 3px;border-radius:4px;font-w
 const CFG=window.APP_CONFIG||{};
 const AUTH_TYPE=new URLSearchParams(location.hash.slice(1)).get("type"); // invite / recovery 連結
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY);
-const SUBJECTS=[["history","歷史"],["geography","地理"],["civics","公民"],["chinese","國文"],["science","自然"],["element","元素"],["idiom","成語"]];
+const SUBJECTS=[["history","歷史"],["geography","地理"],["civics","公民"],["chinese","國文"],["math","數學"],["science","自然"],["element","元素"],["idiom","成語"]];
 const TERM_NAMES={g7a:"國一上",g7b:"國一下",g8a:"國二上",g8b:"國二下",g9a:"國三上",g9b:"國三下"};
 const TERMS={};
 for(const t in TERM_NAMES){TERMS[t]={name:TERM_NAMES[t],data:{}};for(const [k,n] of SUBJECTS)TERMS[t].data[k]={name:n,units:[]}}
@@ -206,11 +218,12 @@ const kp=(sub,i)=>S.term+"/"+sub+":"+uid(sub,i);
 const key=()=>kp(S.sub,S.u);
 function reset(){S.ci=0;S.flip=false;S.qi=0;S.ans=[];S.fin=false;S.order=null;S.oo=null}
 function render(){
+  if(S.sub!==padSub){padSub=S.sub;padOpen=padPref[S.sub]??(S.sub==="math")}
   document.body.classList.toggle("geo",S.sub==="geography");document.body.classList.toggle("civ",S.sub==="civics");document.body.classList.toggle("idm",S.sub==="idiom");document.body.classList.toggle("chi",S.sub==="chinese");
   const total=Object.values(CD).reduce((n,s)=>n+s.units.length,0), d=Object.keys(CD).reduce((n,s)=>n+CD[s].units.filter((_,i)=>done[kp(s,i)]).length,0);
   $("prog").textContent=TERMS[S.term].name+"｜⭐ 已完成 "+d+" / "+total+" 個單元";
   $("terms").innerHTML=Object.keys(TERMS).map(k=>`<button class="${k===S.term?"on":""}" data-term="${k}">${TERMS[k].name}</button>`).join("");
-  $("subj").innerHTML=Object.keys(CD).map(k=>`<button class="${k===S.sub?"on":""}" data-s="${k}"><span class="ic">${{history:"🏯",geography:"🗺️",civics:"⚖️",chinese:"📖",science:"🔬",element:"⚗️",idiom:"📝"}[k]||"📘"}</span> ${CD[k].name}</button>`).join("");
+  $("subj").innerHTML=Object.keys(CD).map(k=>`<button class="${k===S.sub?"on":""}" data-s="${k}"><span class="ic">${{history:"🏯",geography:"🗺️",civics:"⚖️",chinese:"📖",math:"📐",science:"🔬",element:"⚗️",idiom:"📝"}[k]||"📘"}</span> ${CD[k].name}</button>`).join("");
   const us=CD[S.sub].units;
   if(!us.length){$("units").innerHTML="";$("panel").innerHTML=`<h2>${CD[S.sub].name}</h2><p class="empty">這一科還沒有單元。</p>`;return}
   $("units").innerHTML=`<select id="usel" aria-label="選擇單元">`+us.map((u,i)=>`<option value="${i}" ${i===S.u?"selected":""}>${done[kp(S.sub,i)]?"✅ ":"📖 "}${u.tag||"單元"}${u.title}</option>`).join("")+`</select>`;
@@ -220,6 +233,7 @@ function render(){
   h+=`<div class="done"><span class="sub" style="margin:0">${done[key()]?"這個單元已完成":"讀完後可以標記完成"}</span><button class="btn ${done[key()]?"":"fill"}" data-done="1">${done[key()]?"取消完成":"標記完成"}</button></div>`;
   $("panel").innerHTML=h;
   if(S.tab==="game")gDraw();
+  padMount();
 }
 function notes(u){
   let h="";
@@ -256,6 +270,7 @@ function quiz(u){
     let c=""; if(pk!==null){if(i===q.a)c="ok";else if(i===pk)c="no"}
     return `<button class="opt ${c}" data-p="${i}" ${pk!==null?"disabled":""}>${q.o[i]}</button>`}).join("");
   if(pk!==null)h+=`<div class="exp">${pk===q.a?"🎉 答對了！":"💪 再想想。"}${q.e||""}</div>`;
+  h+=`<div id="padslot"></div><button class="btn padbtn" data-padt="1">${padOpen?"✏️ 收起計算紙":"✏️ 打開計算紙（手寫算算看）"}</button>`;
   h+=`<div class="qnav"><button class="btn" data-prev="1" ${S.qi===0?"disabled":""}>‹ 上一題</button><span>已答 ${done_} / ${tot}</span><button class="btn ${pk!==null?"fill":""}" data-next="1">${S.qi+1<tot?"下一題 ›":"看結果"}</button></div>`;
   return h;
 }
@@ -271,6 +286,8 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b)return;
   const u=CD[S.sub].units[S.u], D=b.dataset;
   if(D.g!==undefined){gClick(D.g);return}
+  if(D.pad!==undefined){padTool(D.pad);return}
+  if(D.padt){padOpen=!padOpen;padPref[S.sub]=padOpen;render();return}
   if(D.term){S.term=D.term;CD=TERMS[S.term].data;if(!CD[S.sub])S.sub=Object.keys(CD)[0];S.u=0;S.tab="notes";reset();store.set("term",S.term)}
   else if(D.s){S.sub=D.s;S.u=0;S.tab="notes";reset()}
   else if(D.u){S.u=+D.u;S.tab="notes";reset()}
@@ -296,6 +313,35 @@ document.addEventListener("input",e=>{
   mineN[key()]=e.target.value;save();
 });
 
+
+
+/* ===== 手寫計算紙 ===== */
+let padOpen=false,padPref={},padKey="",padSub="";
+const padEl=document.createElement("div");padEl.className="pad";
+padEl.innerHTML=`<div class="tb"><button data-pad="pen:#1f2937" class="on"><span class="dot" style="background:#1f2937"></span> 黑</button><button data-pad="pen:#2563eb"><span class="dot" style="background:#2563eb"></span> 藍</button><button data-pad="pen:#dc2626"><span class="dot" style="background:#dc2626"></span> 紅</button><button data-pad="eraser">🧽 橡皮擦</button><button data-pad="undo">↶ 復原</button><button data-pad="clear">🗑️ 清除</button></div><canvas aria-label="手寫計算紙"></canvas>`;
+const cv=padEl.querySelector("canvas"),cx=cv.getContext("2d");let tool={c:"#1f2937",er:false},strokes=[],cur=null,cw=0;
+function padSize(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=window.devicePixelRatio||1;if(Math.round(r.width*d)===cv.width&&cw)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cw=r.width;padRedraw()}
+function padLine(st){if(st.p.length<1)return;cx.save();cx.globalCompositeOperation=st.er?"destination-out":"source-over";cx.strokeStyle=st.c;cx.lineWidth=st.er?22:2.6;cx.lineCap=cx.lineJoin="round";cx.beginPath();cx.moveTo(st.p[0][0],st.p[0][1]);if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);for(let i=1;i<st.p.length;i++){const a=st.p[i-1],b=st.p[i];cx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}cx.stroke();cx.restore()}
+function padRedraw(){const d=window.devicePixelRatio||1,k=cv.width/(cw*d)||1;cx.setTransform(d*k,0,0,d*k,0,0);cx.clearRect(0,0,cw,cv.height);strokes.forEach(padLine)}
+function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*(cw/r.width),(e.clientY-r.top)*(cw/r.width)]}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur={c:tool.c,er:tool.er,p:[pt(e)]};strokes.push(cur);padRedraw()});
+cv.addEventListener("pointermove",e=>{if(!cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];ev.forEach(x=>cur.p.push(pt(x)));padRedraw()});
+["pointerup","pointercancel","pointerleave"].forEach(n=>cv.addEventListener(n,()=>{cur=null}));
+function padTool(v){
+  if(v==="clear"){strokes=[];padRedraw();return}
+  if(v==="undo"){strokes.pop();padRedraw();return}
+  padEl.querySelectorAll(".tb button").forEach(b=>b.classList.toggle("on",b.dataset.pad===v));
+  tool=v==="eraser"?{c:"#000",er:true}:{c:v.slice(4),er:false};
+}
+function padMount(){
+  if(S.sub!==padSub){padSub=S.sub;padOpen=padPref[S.sub]??(S.sub==="math")}
+  const slot=document.getElementById("padslot");
+  if(!slot||!padOpen){if(padEl.parentNode)padEl.remove();return}
+  const k=S.sub+"/"+S.u+"/"+(S.order?S.order[S.qi]:"")+"/"+S.fin;
+  if(k!==padKey){padKey=k;strokes=[]}
+  slot.appendChild(padEl);padSize();padRedraw();
+}
+window.addEventListener("resize",()=>{if(padEl.isConnected){cw=0;padSize()}});
 
 /* ===== 元素大挑戰（小遊戲）===== */
 const ELD={"el":[[1,"H","氫",1,"1A"],[2,"He","氦",1,"8A"],[3,"Li","鋰",2,"1A"],[4,"Be","鈹",2,"2A"],[5,"B","硼",2,"3A"],[6,"C","碳",2,"4A"],[7,"N","氮",2,"5A"],[8,"O","氧",2,"6A"],[9,"F","氟",2,"7A"],[10,"Ne","氖",2,"8A"],[11,"Na","鈉",3,"1A"],[12,"Mg","鎂",3,"2A"],[13,"Al","鋁",3,"3A"],[14,"Si","矽",3,"4A"],[15,"P","磷",3,"5A"],[16,"S","硫",3,"6A"],[17,"Cl","氯",3,"7A"],[18,"Ar","氬",3,"8A"],[19,"K","鉀",4,"1A"],[20,"Ca","鈣",4,"2A"],[37,"Rb","銣",5,"1A"],[55,"Cs","銫",6,"1A"],[87,"Fr","鍅",7,"1A"],[38,"Sr","鍶",5,"2A"],[56,"Ba","鋇",6,"2A"],[88,"Ra","鐳",7,"2A"],[31,"Ga","鎵",4,"3A"],[49,"In","銦",5,"3A"],[81,"Tl","鉈",6,"3A"],[32,"Ge","鍺",4,"4A"],[50,"Sn","錫",5,"4A"],[82,"Pb","鉛",6,"4A"],[33,"As","砷",4,"5A"],[51,"Sb","銻",5,"5A"],[83,"Bi","鉍",6,"5A"],[34,"Se","硒",4,"6A"],[52,"Te","碲",5,"6A"],[84,"Po","釙",6,"6A"],[35,"Br","溴",4,"7A"],[53,"I","碘",5,"7A"],[85,"At","砈",6,"7A"],[36,"Kr","氪",4,"8A"],[54,"Xe","氙",5,"8A"],[86,"Rn","氡",6,"8A"]],"rows":[["1～5","青海李皮鵬","氫氦鋰鈹硼"],["6～10","坦蕩養福奶","碳氮氧氟氖"],["11～15","那美女歸林","鈉鎂鋁矽磷"],["16～20","留綠牙加鈣","硫氯氬鉀鈣"]],"cols":[["1A","請里娜加入私訪","氫鋰鈉鉀銣銫鍅","鹼金屬（氫除外）"],["2A","媲美蓋司貝雷","鈹鎂鈣鍶鋇鐳","鹼土金屬"],["3A","捧女嫁因他","硼鋁鎵銦鉈",""],["4A","嘆息者西遷","碳矽鍺錫鉛",""],["5A","但你生屁屁","氮磷砷銻鉍",""],["6A","養牛洗屁股","氧硫硒碲釙",""],["7A","讓你爽就好","氟氯溴碘砈","鹵素"],["8A","害乃亞克先動","氦氖氬氪氙氡","惰性氣體（鈍氣）"]]};
