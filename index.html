@@ -163,6 +163,7 @@ background-color:#fffef8;background-image:linear-gradient(#e6ecf5 1px,transparen
 .logu li{margin:4px 0}
 .logu .x{color:#d9534f}.logu .v{color:#2e9d5b}
 .logsub{font-size:17px;margin:18px 0 8px}
+.figs figure{margin:0 0 14px}.figs figcaption{font-weight:700;margin-bottom:4px}.figs .fig{max-width:560px}
 </style>
 </head>
 <body>
@@ -256,6 +257,7 @@ function render(){
 }
 function notes(u){
   let h="";
+  if(u.figs&&u.figs.length)h+=`<div class="figs">`+u.figs.map(f=>`<figure><figcaption>📊 ${f.t}</figcaption>${f.svg}</figure>`).join("")+`</div>`;
   if(u.timeline&&u.timeline.length)h+=`<ul class="tl">`+u.timeline.map(x=>`<li><b>${x.y}</b>${x.t}</li>`).join("")+`</ul>`;
   h+=`<div class="legend"><span><span class="sec" style="padding:0 8px">小節</span></span><span><b class="lb">項目：</b></span><span><mark class="k">關鍵詞</mark></span><span><span class="qt">「專有名詞」</span></span><span><span class="yr">年代</span></span></div>`;
   return h+`<ul class="pts">`+u.notes.map(n=>`<li class="${n.startsWith("【")?"hd":""}">${fmt(n)}</li>`).join("")+`</ul>`;
