@@ -150,6 +150,19 @@ mark.k{background:var(--mk);color:inherit;padding:0 3px;border-radius:4px;font-w
 .pad canvas{display:block;width:100%;height:340px;touch-action:none;cursor:crosshair;
 background-color:#fffef8;background-image:linear-gradient(#e6ecf5 1px,transparent 1px),linear-gradient(90deg,#e6ecf5 1px,transparent 1px);background-size:24px 24px}
 [hidden]{display:none!important}
+.logday{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+.logday button{padding:6px 12px;border-radius:999px;border:2px solid var(--ln);background:var(--sf);font-weight:700;color:var(--mu)}
+.logday button.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.logsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.logsum div{background:var(--sf);border:2px solid var(--ln);border-radius:14px;padding:10px 4px;text-align:center;font-size:13px;color:var(--mu)}
+.logsum b{display:block;font-size:22px;color:var(--tx)}
+.logu{background:var(--sf);border:2px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.logu h3{margin:0 0 6px;font-size:16px}
+.logu .ln{font-size:14px;margin:3px 0}
+.logu details{margin-top:6px;font-size:14px}
+.logu li{margin:4px 0}
+.logu .x{color:#d9534f}.logu .v{color:#2e9d5b}
+.logsub{font-size:17px;margin:18px 0 8px}
 </style>
 </head>
 <body>
@@ -179,7 +192,7 @@ background-color:#fffef8;background-image:linear-gradient(#e6ecf5 1px,transparen
 <!-- 主畫面 -->
 <div class="wrap" id="appView" hidden>
   <div class="topbar"><span>👤 <span id="who"></span>　<span class="sync" id="sync"></span></span>
-    <span><button class="btn" type="button" id="chpw">改密碼</button> <button class="btn" type="button" id="logout">登出</button></span></div>
+    <span><button class="btn" type="button" id="logBtn">📊 學習紀錄</button> <button class="btn" type="button" id="chpw">改密碼</button> <button class="btn" type="button" id="logout">登出</button></span></div>
   <h1>📚 國中學習網頁 🌟</h1>
   <p class="sub" id="prog"></p>
   <div class="terms" id="terms" role="tablist" aria-label="選擇學期"></div>
@@ -187,6 +200,11 @@ background-color:#fffef8;background-image:linear-gradient(#e6ecf5 1px,transparen
   <div class="units" id="units"></div>
   <div class="panel" id="panel"></div>
   <p class="note">進度、錯題和筆記存在你的帳號裡，換手機或電腦登入都看得到。</p>
+</div>
+
+<div class="wrap" id="logView" hidden>
+  <div class="topbar"><span>📊 學習紀錄（保留最近 14 天）</span><span><button class="btn" type="button" id="logBack">‹ 回到學習</button></span></div>
+  <div id="logBody"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -232,6 +250,7 @@ function render(){
   h+=S.tab==="notes"?notes(u):S.tab==="mine"?mine():S.tab==="cards"?cards(u):S.tab==="quiz"?quiz(u):S.tab==="game"?`<div id="game"></div>`:wr(u);
   h+=`<div class="done"><span class="sub" style="margin:0">${done[key()]?"這個單元已完成":"讀完後可以標記完成"}</span><button class="btn ${done[key()]?"":"fill"}" data-done="1">${done[key()]?"取消完成":"標記完成"}</button></div>`;
   $("panel").innerHTML=h;
+  if(S.tab==="notes")logEv("notes",null,null,null,"n");
   if(S.tab==="game")gDraw();
   padMount();
 }
@@ -292,10 +311,10 @@ document.addEventListener("click",e=>{
   else if(D.s){S.sub=D.s;S.u=0;S.tab="notes";reset()}
   else if(D.u){S.u=+D.u;S.tab="notes";reset()}
   else if(D.t){S.tab=D.t;reset()}
-  else if(D.flip)S.flip=!S.flip;
+  else if(D.flip){S.flip=!S.flip;if(S.flip)logEv("card",u.cards[S.ci].q,null,null,"c"+S.ci)}
   else if(D.ci){const n=u.cards.length;S.ci=(S.ci+ +D.ci+n)%n;S.flip=false}
   else if(D.n){const qs=u.quiz,all=qs.map((_,i)=>i);let o=D.n==="wrong"?all.filter(i=>wrong[key()+":"+i]):D.n==="pic"?all.filter(i=>qs[i].img):all;o=shuf(o);if(D.n!=="all"&&D.n!=="wrong"&&D.n!=="pic")o=o.slice(0,+D.n);S.order=o;S.oo=o.map(i=>shuf(qs[i].o.map((_,j)=>j)));S.qi=0;S.ans=[];S.fin=false}
-  else if(D.p){if(S.ans[S.qi]!=null)return;const oi=S.order[S.qi],q=u.quiz[oi];S.ans[S.qi]=+D.p;if(+D.p!==q.a){wrong[key()+":"+oi]=1;save()}}
+  else if(D.p){if(S.ans[S.qi]!=null)return;const oi=S.order[S.qi],q=u.quiz[oi];S.ans[S.qi]=+D.p;const ok=+D.p===q.a;logEv("quiz",q.q,ok,ok?null:q.o[q.a]);if(!ok){wrong[key()+":"+oi]=1;save()}}
   else if(D.next){if(S.qi+1<S.order.length)S.qi++;else S.fin=true}
   else if(D.prev){if(S.qi>0)S.qi--}
   else if(D.review){S.fin=false;const qz=CD[S.sub].units[S.u].quiz;S.qi=S.order.findIndex((oi,k)=>S.ans[k]==null||S.ans[k]!==qz[oi].a);if(S.qi<0)S.qi=0}
@@ -377,7 +396,7 @@ function gStart(m){
 }
 function gBar(){const b=document.querySelector(".g-time"),t=document.getElementById("gt");if(!b)return;b.classList.toggle("low",G.t<=10);b.firstChild.style.width=(Math.min(G.t,60)/60*100)+"%";if(t)t.textContent=G.t}
 function gEnd(){
-  gStop();G.st="end";const b=gameB[G.mode]||0;G.rec=G.score>b;if(G.rec){gameB[G.mode]=G.score;save()}gDraw();
+  gStop();G.st="end";const b=gameB[G.mode]||0;G.rec=G.score>b;logEv("game","元素大挑戰（"+({"20":"前20號","main":"主族","mix":"綜合"}[G.mode]||G.mode)+"）",null,G.score+" 分");if(G.rec){gameB[G.mode]=G.score;save()}gDraw();
 }
 function gRank(s){return s>=400?"🏆 元素大師":s>=250?"🥇 週期表達人":s>=120?"🥈 化學小學徒":"🥉 元素新手"}
 function gDraw(){
@@ -409,7 +428,7 @@ function gClick(v){
 }
 
 /* ===== 雲端：讀題目、存進度 ===== */
-function show(id){for(const v of ["boot","loginView","pwView","appView"])document.getElementById(v).hidden=(v!==id)}
+function show(id){for(const v of ["boot","loginView","pwView","appView","logView"])document.getElementById(v).hidden=(v!==id)}
 function setSync(t){const el=document.getElementById("sync");if(el)el.textContent=t}
 let saveT=null,saving=null;
 function save(){
@@ -457,6 +476,65 @@ async function enterApp(){
   if(!CD[S.sub])S.sub=Object.keys(CD)[0];
   show("appView");render();
 }
+/* ===== 學習紀錄 ===== */
+let logQ=[],logT=null;const logSeen=new Set();
+function clip(t){t=String(t||"");return t.length>600?t.slice(0,600):t}
+function logEv(kind,item,ok,answer,dedupe){
+  if(!USER)return;const u=(CD[S.sub]||{units:[]}).units[S.u];if(!u)return;
+  if(dedupe){const k=new Date().toDateString()+"|"+S.term+"|"+S.sub+"|"+S.u+"|"+dedupe;if(logSeen.has(k))return;logSeen.add(k)}
+  logQ.push({term:S.term,subject:S.sub,subject_name:CD[S.sub].name,unit_tag:u.tag||"",unit_title:u.title||"",kind,item:item==null?null:clip(item),ok:ok==null?null:ok,answer:answer==null?null:clip(answer),at:new Date().toISOString()});
+  clearTimeout(logT);logT=setTimeout(logFlush,3000);
+}
+async function logFlush(){
+  clearTimeout(logT);if(!logQ.length||!USER)return;const rows=logQ;logQ=[];
+  const {error}=await sb.from("activity_log").insert(rows);
+  if(error){logQ=rows.concat(logQ);logT=setTimeout(logFlush,15000)}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")logFlush()});
+window.addEventListener("pagehide",logFlush);
+let LOG=[],logDay=null;
+function dkey(d){d=new Date(d);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dname(k){const t=dkey(Date.now()),y=dkey(Date.now()-864e5),[,m,d]=k.split("-");const w="日一二三四五六"[new Date(k+"T12:00").getDay()];return (k===t?"今天 ":k===y?"昨天 ":"")+(+m)+"/"+(+d)+"（"+w+"）"}
+function hm(d){d=new Date(d);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+async function openLog(){
+  show("logView");$("logBody").innerHTML=`<p class="empty">載入中…</p>`;
+  await logFlush();
+  try{
+    const since=new Date(Date.now()-14*864e5).toISOString(),all=[];let from=0;
+    while(true){const {data,error}=await sb.from("activity_log").select("at,term,subject,subject_name,unit_tag,unit_title,kind,item,ok,answer").gte("at",since).order("at").range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break;from+=1000}
+    LOG=all;logDay=dkey(Date.now());drawLog();
+  }catch(e){$("logBody").innerHTML=`<p class="empty">讀不到紀錄：${esc(e.message||String(e))}<br><small>如果是第一次使用，請先在 Supabase 執行 10_activity_log.sql。</small></p>`}
+}
+function drawLog(){
+  const days=[...new Set(LOG.map(r=>dkey(r.at)))].sort().reverse(),today=dkey(Date.now());
+  if(!days.includes(today))days.unshift(today);
+  let h=`<div class="logday">`+days.map(k=>`<button class="${k===logDay?"on":""}" data-day="${k}">${dname(k)}</button>`).join("")+`</div>`;
+  const rs=LOG.filter(r=>dkey(r.at)===logDay);
+  if(!rs.length){$("logBody").innerHTML=h+`<p class="empty">這一天還沒有學習紀錄。</p>`;return}
+  const qz=rs.filter(r=>r.kind==="quiz"),wr_=qz.filter(r=>r.ok===false).length,cd=rs.filter(r=>r.kind==="card").length;
+  h+=`<p class="sub">使用時間：${hm(rs[0].at)} ～ ${hm(rs[rs.length-1].at)}</p>`;
+  h+=`<div class="logsum"><div><b>${qz.length}</b>做了幾題</div><div><b style="color:#d9534f">${wr_}</b>錯了幾題</div><div><b>${qz.length?Math.round((qz.length-wr_)/qz.length*100)+"%":"—"}</b>答對率</div><div><b>${cd}</b>看了卡片</div></div>`;
+  const g={};for(const r of rs){const sk=r.term+"|"+r.subject;(g[sk]=g[sk]||{name:(TERM_NAMES[r.term]||r.term)+"・"+(r.subject_name||r.subject),u:{}});const uk=r.unit_tag+"|"+r.unit_title;(g[sk].u[uk]=g[sk].u[uk]||{t:(r.unit_tag?r.unit_tag+" ":"")+r.unit_title,rs:[]}).rs.push(r)}
+  for(const sk in g){
+    h+=`<h3 class="logsub">${esc(g[sk].name)}</h3>`;
+    for(const uk in g[sk].u){
+      const U=g[sk].u[uk],q=U.rs.filter(r=>r.kind==="quiz"),w=q.filter(r=>r.ok===false),c=U.rs.filter(r=>r.kind==="card"),n=U.rs.some(r=>r.kind==="notes"),gm=U.rs.filter(r=>r.kind==="game");
+      h+=`<div class="logu"><h3>${esc(U.t)}</h3><p class="sub" style="margin:0 0 6px">${hm(U.rs[0].at)} ～ ${hm(U.rs[U.rs.length-1].at)}</p>`;
+      h+=`<p class="ln">📖 重點：${n?'<span class="v">有看</span>':'沒看'}</p>`;
+      h+=`<p class="ln">🃏 卡片：${c.length?'<span class="v">看了 '+c.length+' 張</span>':'沒看'}</p>`;
+      if(c.length)h+=`<details><summary>看過的卡片</summary><ul>`+c.map(r=>`<li>${r.item||""}</li>`).join("")+`</ul></details>`;
+      h+=`<p class="ln">✏️ 測驗：${q.length?'做了 '+q.length+' 題，答對 <span class="v">'+(q.length-w.length)+'</span> 題，答錯 <span class="x">'+w.length+'</span> 題':'沒做'}</p>`;
+      if(w.length)h+=`<details open><summary>答錯的題目（${w.length}）</summary><ul>`+w.map(r=>`<li><span class="x">✗</span> ${r.item||""}<br><small>正確答案：${r.answer||""}</small></li>`).join("")+`</ul></details>`;
+      if(q.length)h+=`<details><summary>全部做過的題目（${q.length}）</summary><ul>`+q.map(r=>`<li>${r.ok?'<span class="v">✓</span>':'<span class="x">✗</span>'} ${r.item||""}</li>`).join("")+`</ul></details>`;
+      if(gm.length)h+=`<p class="ln">🎮 小遊戲：`+gm.map(r=>esc(r.answer||"")).join("、")+`</p>`;
+      h+=`</div>`;
+    }
+  }
+  $("logBody").innerHTML=h;
+}
+document.getElementById("logBtn").addEventListener("click",openLog);
+document.getElementById("logBack").addEventListener("click",()=>{show("appView");render()});
+document.getElementById("logBody").addEventListener("click",e=>{const b=e.target.closest("button[data-day]");if(!b)return;logDay=b.dataset.day;drawLog()});
 let pwReturn="loginView";
 function askNewPassword(ret){pwReturn=ret;document.getElementById("pwMsg").textContent="";document.getElementById("pwMsg").className="msg";document.getElementById("np1").value=document.getElementById("np2").value="";show("pwView")}
 document.getElementById("loginView").addEventListener("submit",async e=>{
@@ -481,7 +559,7 @@ document.getElementById("pwView").addEventListener("submit",async e=>{
 });
 document.getElementById("pwCancel").addEventListener("click",()=>{if(USER)show("appView");else show("loginView")});
 document.getElementById("chpw").addEventListener("click",()=>askNewPassword("appView"));
-document.getElementById("logout").addEventListener("click",async()=>{await sb.auth.signOut();USER=null;done={};wrong={};mineN={};document.getElementById("pw").value="";show("loginView")});
+document.getElementById("logout").addEventListener("click",async()=>{await logFlush();await sb.auth.signOut();USER=null;done={};wrong={};mineN={};document.getElementById("pw").value="";show("loginView")});
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){USER=session&&session.user;askNewPassword("appView")}});
 (async()=>{
   if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY||/你的/.test(CFG.SUPABASE_URL)){document.getElementById("boot").textContent="尚未設定：請在 config.js 填入 Supabase 網址和金鑰。";return}
